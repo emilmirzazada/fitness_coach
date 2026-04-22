@@ -1,6 +1,44 @@
 workflows:
-  ios-development:
-    name: iOS – Device build
+  android-release:
+    name: Android – Google Play
+    max_build_duration: 60
+
+    environment:
+      flutter: stable
+      android_signing:
+        - fitness_coach_keystore
+
+    scripts:
+      - name: Set Flutter version
+        script: flutter --version
+
+      - name: Get packages
+        script: |
+          cd flutter_app
+          flutter pub get
+
+      - name: Build Android AAB
+        script: |
+          cd flutter_app
+          flutter build appbundle --release
+
+    artifacts:
+      - flutter_app/build/app/outputs/bundle/release/*.aab
+      - flutter_app/build/app/outputs/apk/release/*.apk
+
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+      email:
+        recipients:
+          - emilmirza99@gmail.com
+        notify:
+          success: true
+          failure: true
+
+  ios-testflight:
+    name: iOS – TestFlight
     max_build_duration: 60
 
     environment:
@@ -8,7 +46,7 @@ workflows:
       xcode: latest
       cocoapods: default
       ios_signing:
-        distribution_type: development   # installs directly on your device
+        distribution_type: app_store
         bundle_identifier: com.fitnessapp.fitnessApp
 
     scripts:
@@ -31,6 +69,9 @@ workflows:
       - flutter_app/build/ios/ipa/*.ipa
 
     publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
       email:
         recipients:
           - emilmirza99@gmail.com
